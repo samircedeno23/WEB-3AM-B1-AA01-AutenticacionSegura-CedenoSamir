@@ -1,0 +1,4 @@
+@model ForgotForm
+@{ ViewData["Title"]="Recuperar contraseña"; }
+<h1>Recuperar contraseña</h1><p class="muted intro">Te enviaremos un enlace de recuperación si la cuenta está habilitada.</p>
+<form asp-action="Forgot" method="post" asp-antiforgery="true"><div asp-validation-summary="ModelOnly" class="validation" role="alert"></div><div class="field"><label asp-for="Email">Correo electrónico</label><input asp-for="Email" type="email" placeholder="nombre@correo.com" autocomplete="email"><span asp-validation-for="Email" class="field-error"></span></div><button class="btn primary full" type="submit">Enviar enlace</button></form><p class="form-tail"><a asp-action="Login">Volver a iniciar sesión</a></p>

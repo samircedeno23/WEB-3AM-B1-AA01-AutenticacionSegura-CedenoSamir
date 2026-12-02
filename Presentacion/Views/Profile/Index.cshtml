@@ -1,0 +1,20 @@
+@model UserInfo
+@{ ViewData["Title"]="Mi perfil"; }
+<div class="page-head">
+    <div>
+        
+        <h1>Mi perfil</h1>
+        <p class="muted">Información asociada a tu cuenta.</p>
+    </div>
+</div>
+<section class="panel profile">
+    
+    <h2>Datos personales</h2>
+    <dl>
+        <dt>Nombre</dt><dd>@Model.Name</dd>
+        <dt>Correo electrónico</dt><dd>@Model.Email</dd>
+        <dt>Rol</dt><dd>@Model.Role</dd>
+        <dt>Estado</dt><dd>@(Model.Active?"Habilitada":"Deshabilitada")</dd>
+    </dl>
+    <div class="action-row"><a class="btn primary" asp-action="Change">Cambiar contraseña</a></div>
+</section>

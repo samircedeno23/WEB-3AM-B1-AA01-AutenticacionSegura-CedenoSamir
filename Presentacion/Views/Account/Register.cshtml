@@ -1,0 +1,30 @@
+@model RegisterForm
+@{ ViewData["Title"]="Crear cuenta"; }
+<h1>Crear cuenta</h1>
+<p class="muted intro">Completa tus datos para obtener acceso como cliente.</p>
+<form asp-action="Register" method="post" asp-antiforgery="true">
+    <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+    <div class="field">
+        <label asp-for="Name">Nombre completo</label>
+        <input asp-for="Name" type="text" placeholder="Ej. Andrea Pérez" autocomplete="name">
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Email">Correo electrónico</label>
+        <input asp-for="Email" type="email" placeholder="nombre@correo.com" autocomplete="email">
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password">Contraseña</label>
+        <input asp-for="Password" type="password" autocomplete="new-password">
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <noscript><p class="hint">Mínimo 8 caracteres, mayúscula, minúscula y número.</p></noscript>
+    <div class="field">
+        <label asp-for="Confirm">Confirmar contraseña</label>
+        <input asp-for="Confirm" type="password" autocomplete="new-password">
+        <span asp-validation-for="Confirm" class="field-error"></span>
+    </div>
+    <button class="btn primary full" type="submit">Crear cuenta</button>
+</form>
+<p class="form-tail">¿Ya tienes cuenta? <a asp-action="Login">Iniciar sesión</a></p>

@@ -1,0 +1,13 @@
+# Guía de sustentación
+- MVC es la presentación; las tres capas separan interfaces y controladores, reglas de negocio y persistencia SQL. La composición se hace en Program.cs.
+- Identity administra usuarios, roles, hash con sal PBKDF2, bloqueo, security stamp y tokens. No se cifra reversiblemente ni se usa SHA-256 directo como hash de contraseña.
+- Entity Framework Core usa AppDbContext. La migración crea las siete tablas de Identity y un índice único de correo normalizado. SQL Server persiste los usuarios y roles.
+- [Authorize] exige sesión; [Authorize(Roles="Administrador")] restringe los endpoints administrativos. Los POST validan antiforgery. El registro no acepta el rol como entrada.
+- Cookie HttpOnly/Secure/SameSite=Lax: reduce exposición a JS, exige HTTPS y controla envío entre sitios. Cookie normal y persistente tienen vigencia distinta; incógnito usa otro almacén de cookies.
+- Security stamp: al cambiar contraseña, rol o estado se invalida el acceso previo. Cada petición autenticada comprueba el estado. Logout borra la cookie del navegador actual.
+- Recuperación: genera token Identity, lo codifica para URL, envía por SMTP con STARTTLS, verifica antes del formulario y en el POST; el cambio exitoso invalida el token anterior. La respuesta genérica evita revelar existencia de cuentas.
+- SMTP: .env local o User Secrets, no credenciales en repositorio. El enlace localhost solo funciona en el equipo donde se ejecuta la aplicación.
+- Último administrador: transacción serializable y bloqueo de aplicación SQL Server evitan cambios administrativos simultáneos que dejen sin administrador activo.
+- El límite por IP y por cuenta complementa el bloqueo por intentos fallidos. Son límites de memoria del proceso, adecuados para el ejercicio local, no para un despliegue distribuido.
+- Diferenciar deshabilitación administrativa de bloqueo temporal por intentos fallidos.
+- Evidencia: explicar cada prueba con resultados observados, no supuestos. El asistente no pudo compilar ni probar SQL/SMTP; las verificaciones deben hacerse en clase o en la PC local.

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | Taller Norte</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body data-request-method="@Context.Request.Method">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand brand-light" asp-controller="Home" asp-action="Index">
+                <b>Taller Norte<span>.</span></b>
+                <small>Sistema de gestión</small>
+            </a>
+            <nav aria-label="Menú principal">
+                <a class="@(controller == "Home" ? "selected" : "")" asp-controller="Home" asp-action="Index">Inicio</a>
+                <a class="@(controller == "Profile" ? "selected" : "")" asp-controller="Profile" asp-action="Index">Mi cuenta</a>
+                @if (User.IsInRole("Administrador"))
+                {
+                    <a class="@(controller == "Admin" ? "selected" : "")" asp-controller="Admin" asp-action="Index">Usuarios</a>
+                }
+            </nav>
+            <div class="sidebar-bottom">
+                <small>@(User.IsInRole("Administrador") ? "Administrador" : "Cliente")</small>
+                <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                    <button class="btn outline full sidebar-logout" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </aside>
+        <div class="workspace">
+            <header class="workspace-head">
+                <div>
+                    <span class="workspace-kicker">Taller Norte</span>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <span class="workspace-user">@(User.Identity?.Name)</span>
+            </header>
+            <main class="container"><partial name="_Alerts"/>@RenderBody()</main>
+            <footer class="foot"><span>Taller Norte</span><span>Gestión de accesos</span></footer>
+        </div>
+    </div>
+}
+else
+{
+    <header class="auth-header">
+        <a class="brand" asp-controller="Account" asp-action="Login"><b>Taller Norte<span>.</span></b><small>Mantenimiento automotriz</small></a>
+        <span class="auth-header-note">Acceso seguro al sistema</span>
+    </header>
+    <main class="auth-main">
+        <section class="auth-shell">
+            <aside class="auth-side">
+                <div class="auth-side-brand">Taller Norte<span>.</span></div>
+                <div class="auth-side-copy">
+                    <h2>Portal de clientes</h2>
+                    <p>Consulta tu perfil y administra la seguridad de tu cuenta.</p>
+                </div>
+                <div class="auth-side-foot">Mantenimiento automotriz</div>
+            </aside>
+            <section class="auth-form-wrap">
+                <div class="auth-form"><partial name="_Alerts"/>@RenderBody()</div>
+            </section>
+        </section>
+    </main>
+    <footer class="auth-footer"><span>Taller Norte</span><span>Sistema de acceso a cuentas</span></footer>
+}
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

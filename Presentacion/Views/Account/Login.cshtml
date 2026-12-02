@@ -1,0 +1,27 @@
+@model LoginForm
+@{ ViewData["Title"]="Iniciar sesión"; }
+<h1>Iniciar sesión</h1>
+<p class="muted intro">Ingresa tus credenciales para acceder al sistema.</p>
+<form asp-action="Login" method="post" asp-antiforgery="true">
+    <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+    @if(ViewData["LoginAttemptNotice"] is string notice)
+    {
+        <div class="attempt-notice" role="status">@notice</div>
+    }
+    <div class="field">
+        <label asp-for="Email">Correo electrónico</label>
+        <input asp-for="Email" type="email" placeholder="nombre@correo.com" autocomplete="email">
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password">Contraseña</label>
+        <input asp-for="Password" type="password" autocomplete="current-password">
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <div class="form-row">
+        <label class="check"><input asp-for="Remember"> Recordarme</label>
+        <a asp-action="Forgot">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button class="btn primary full" type="submit">Iniciar sesión</button>
+</form>
+<p class="form-tail">¿No tienes cuenta? <a asp-action="Register">Crear cuenta</a></p>

@@ -1,0 +1,37 @@
+@model UserInfo
+@{ ViewData["Title"]="Inicio"; }
+<div class="page-head">
+    <div>
+        
+        <h1>Hola, @Model.Name</h1>
+        <p class="muted">Consulta tu información y administra el acceso a tu cuenta.</p>
+    </div>
+    <span class="status">@(Model.Active ? "Cuenta habilitada" : "Cuenta deshabilitada")</span>
+</div>
+<div class="home-columns">
+    <section class="panel profile">
+        
+        <h2>Información personal</h2>
+        <dl>
+            <dt>Nombre</dt><dd>@Model.Name</dd>
+            <dt>Correo</dt><dd>@Model.Email</dd>
+            <dt>Rol</dt><dd>@Model.Role</dd>
+        </dl>
+        <a class="btn outline" asp-controller="Profile" asp-action="Index">Ver mi perfil</a>
+    </section>
+    <section class="panel shortcuts">
+        
+        <h2>Opciones disponibles</h2>
+        <div class="shortcut">
+            <div><b>Seguridad de la cuenta</b><p class="muted">Actualiza tu contraseña y revisa tus datos.</p></div>
+            <a class="text-link" asp-controller="Profile" asp-action="Change">Cambiar</a>
+        </div>
+        @if(User.IsInRole("Administrador"))
+        {
+            <div class="shortcut">
+                <div><b>Gestión de usuarios</b><p class="muted">Consulta las cuentas registradas y sus permisos.</p></div>
+                <a class="text-link" asp-controller="Admin" asp-action="Index">Gestionar</a>
+            </div>
+        }
+    </section>
+</div>

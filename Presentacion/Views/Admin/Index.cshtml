@@ -1,0 +1,90 @@
+@model List<UserInfo>
+@{ ViewData["Title"]="Usuarios"; }
+<div class="page-head">
+    <div>
+        
+        <h1>Gestión de usuarios</h1>
+        <p class="muted">Consulta las cuentas registradas, administra sus roles y controla su acceso.</p>
+    </div>
+    <span class="status neutral">Administrador</span>
+</div>
+<section class="metrics cards-3 metrics-cards">
+    <div><span>Usuarios registrados</span><strong>@ViewBag.Total</strong></div>
+    <div><span>Cuentas habilitadas</span><strong>@ViewBag.Active</strong></div>
+    <div><span>Administradores activos</span><strong>@ViewBag.Admins</strong></div>
+</section>
+<section class="panel table-panel">
+    <div class="table-head">
+        <div>
+            
+            <h2>Directorio de usuarios</h2>
+            <p class="muted">Los cambios se aplican también a sesiones existentes.</p>
+        </div>
+        <form method="get" asp-action="Index" class="filters">
+            <input name="q" value="@ViewBag.Q" placeholder="Buscar nombre o correo" aria-label="Buscar usuario">
+            <select name="status" aria-label="Filtrar estado">
+                <option value="">Todos los estados</option>
+                <option value="active" selected="@(ViewBag.Status == "active" ? "selected" : null)">Habilitados</option>
+                <option value="inactive" selected="@(ViewBag.Status == "inactive" ? "selected" : null)">Deshabilitados</option>
+                <option value="locked" selected="@(ViewBag.Status == "locked" ? "selected" : null)">Bloqueados temporalmente</option>
+            </select>
+            <button class="btn outline" type="submit">Filtrar</button>
+        </form>
+    </div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Modificar acceso</th></tr></thead>
+            <tbody>
+            @foreach(var u in Model){
+                <tr>
+                    <td data-label="Usuario"><b>@u.Name</b><small>@u.Email</small></td>
+                    <td data-label="Rol">@u.Role</td>
+                    <td data-label="Estado">
+                        <span class="status @(!u.Active?"neutral":u.Locked?"locked":"")">@(!u.Active?"Deshabilitada":u.Locked?"Bloqueo temporal":"Habilitada")</span>
+                        @if(u.Active && u.Locked && u.LockoutUntil.HasValue)
+                        {
+                            <small>Hasta @u.LockoutUntil.Value.ToLocalTime().ToString("dd/MM HH:mm")</small>
+                        }
+                        else if(u.Active && u.FailedAttempts>0)
+                        {
+                            <small>Intentos fallidos: @u.FailedAttempts</small>
+                        }
+                    </td>
+                    <td data-label="Modificar acceso">
+                        <form asp-action="Update" method="post" asp-antiforgery="true" class="inline-form" data-confirm="¿Guardar los cambios de acceso de este usuario? Las sesiones anteriores podrán cerrarse.">
+                            <input type="hidden" name="q" value="@ViewBag.Q"><input type="hidden" name="status" value="@ViewBag.Status"><input type="hidden" name="page" value="@ViewBag.Page"><input type="hidden" name="Id" value="@u.Id">
+                            <select name="Role" aria-label="Rol de @u.Name"><option value="Cliente" selected="@(u.Role=="Cliente"?"selected":null)">Cliente</option><option value="Administrador" selected="@(u.Role=="Administrador"?"selected":null)">Administrador</option></select>
+                            <select name="Active" aria-label="Estado de @u.Name"><option value="true" selected="@(u.Active?"selected":null)">Habilitada</option><option value="false" selected="@(!u.Active?"selected":null)">Deshabilitada</option></select>
+                            <button class="btn outline small" type="submit">Guardar</button>
+                        </form>
+                        @if(u.Active && u.Locked)
+                        {
+                            <form asp-action="Unlock" method="post" asp-antiforgery="true" class="unlock-form" data-confirm="¿Desbloquear esta cuenta y restablecer sus intentos fallidos?">
+                                <input type="hidden" name="id" value="@u.Id">
+                                <input type="hidden" name="q" value="@ViewBag.Q">
+                                <input type="hidden" name="status" value="@ViewBag.Status">
+                                <input type="hidden" name="page" value="@ViewBag.Page">
+                                <button class="btn unlock small" type="submit">Desbloquear cuenta</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if(Model.Count==0){<tr><td colspan="4" class="muted">No se encontraron usuarios.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination">
+        <span>Página @ViewBag.Page de @ViewBag.Pages</span>
+        <div>@if((int)ViewBag.Page>1){<a class="btn outline small" asp-action="Index" asp-route-page="@((int)ViewBag.Page-1)" asp-route-q="@ViewBag.Q" asp-route-status="@ViewBag.Status">Anterior</a>} @if((int)ViewBag.Page<(int)ViewBag.Pages){<a class="btn outline small" asp-action="Index" asp-route-page="@((int)ViewBag.Page+1)" asp-route-q="@ViewBag.Q" asp-route-status="@ViewBag.Status">Siguiente</a>}</div>
+    </div>
+</section>
+<p class="hint">Habilitar una cuenta permite que vuelva a iniciar sesión, si no está bloqueada; desbloquear elimina únicamente la restricción temporal por intentos fallidos. El último administrador activo está protegido.</p>
+<section class="panel smtp-panel">
+    <div>
+        
+        <h2>Servicio de correo</h2>
+        <p class="muted">Envía una prueba al buzón remitente configurado. No se muestran credenciales.</p>
+    </div>
+    <form asp-action="TestEmail" method="post" asp-antiforgery="true" data-confirm="¿Enviar un correo real de prueba al remitente configurado?"><button class="btn outline" type="submit">Probar correo</button></form>
+</section>
