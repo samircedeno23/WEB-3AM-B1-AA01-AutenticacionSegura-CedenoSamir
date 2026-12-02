@@ -1,2 +1,5 @@
-# Evidencias pendientes
-Coloca capturas reales de las 14 pruebas y del correo recibido y utilizado. Oculta tokens, direcciones personales y contraseñas. No incluyas datos reales en Git.
+# Evidencia de recuperación de contraseña
+
+[Correo de recuperación recibido](Correo_recuperacion.jpg).
+
+Captura real aportada por el estudiante el 1 de diciembre de 2026. Se ocultaron la dirección del remitente y el enlace completo de recuperación, incluido el token. La captura acredita la recepción del correo; el estudiante informó que utilizó el enlace y restableció la contraseña correctamente. No se adjunta captura adicional de esa operación.
